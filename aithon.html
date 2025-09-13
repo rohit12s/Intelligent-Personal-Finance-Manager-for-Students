@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Financial Manager</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide-preact@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .icon {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            vertical-align: middle;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Main Container -->
+    <div class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+        <!-- Header -->
+        <header class="w-full max-w-4xl bg-white rounded-xl shadow-lg p-6 mb-8 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Student Finance Dashboard</h1>
+                <p class="text-sm text-gray-500 mt-1" id="user-info"></p>
+            </div>
+            <div class="flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon text-purple-500">
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span class="text-lg font-semibold text-gray-900">Gemini Finance</span>
+            </div>
+        </header>
+        
+        <!-- Alerts & Modals -->
+        <div id="alert-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-xl shadow-lg p-6 max-w-sm w-full text-center">
+                <h3 id="alert-title" class="text-xl font-bold text-red-600 mb-2">Budget Alert!</h3>
+                <p id="alert-message" class="text-gray-700"></p>
+                <button id="close-alert" class="mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors">OK</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Cards Container -->
+        <main class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Total Balance Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6 text-center transition-transform hover:scale-105 duration-300">
+                <h2 class="text-lg font-medium text-gray-500">Remaining Balance</h2>
+                <p id="total-balance" class="text-4xl font-extrabold text-green-600 mt-2">$0.00</p>
+                <p class="text-sm text-gray-400 mt-1">Based on income vs. expenses</p>
+            </div>
+
+            <!-- Total Spending Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6 text-center transition-transform hover:scale-105 duration-300">
+                <h2 class="text-lg font-medium text-gray-500">Total Monthly Spending</h2>
+                <p id="total-spending" class="text-4xl font-extrabold text-red-600 mt-2">$0.00</p>
+                <p class="text-sm text-gray-400 mt-1">This month's expenses</p>
+            </div>
+
+            <!-- Predicted Spending Card -->
+            <div class="bg-white rounded-xl shadow-lg p-6 text-center transition-transform hover:scale-105 duration-300">
+                <h2 class="text-lg font-medium text-gray-500">Predicted Monthly Spending</h2>
+                <p id="predicted-spending" class="text-4xl font-extrabold text-blue-600 mt-2">$0.00</p>
+                <p class="text-sm text-gray-400 mt-1">Based on recent patterns</p>
+            </div>
+        </main>
+
+        <!-- Main Content Grid -->
+        <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+
+            <!-- Expense Form & Goal Form -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">Add Transaction</h2>
+                <form id="expense-form" class="space-y-4">
+                    <div>
+                        <label for="expense-description" class="block text-sm font-medium text-gray-700">Description</label>
+                        <input type="text" id="expense-description" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 p-2" placeholder="e.g., Coffee at Cafe, Textbook" required>
+                    </div>
+                    <div>
+                        <label for="expense-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                        <input type="number" id="expense-amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 p-2" placeholder="e.g., 5.50" step="0.01" required>
+                    </div>
+                    <div>
+                        <label for="expense-type" class="block text-sm font-medium text-gray-700">Type</label>
+                        <select id="expense-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 p-2" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-2 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                        Add Transaction
+                    </button>
+                </form>
+
+                <h2 class="text-2xl font-bold mt-8 mb-4">Set a Financial Goal</h2>
+                <form id="goal-form" class="space-y-4">
+                    <div>
+                        <label for="goal-name" class="block text-sm font-medium text-gray-700">Goal Name</label>
+                        <input type="text" id="goal-name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 p-2" placeholder="e.g., New Laptop, Travel Fund" required>
+                    </div>
+                    <div>
+                        <label for="goal-amount" class="block text-sm font-medium text-gray-700">Target Amount</label>
+                        <input type="number" id="goal-amount" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-purple-500 focus:ring-purple-500 p-2" placeholder="e.g., 1500" step="0.01" required>
+                    </div>
+                    <button type="submit" class="w-full py-2 px-4 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                        Set Goal
+                    </button>
+                </form>
+            </div>
+
+            <!-- Recent Transactions List -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">Recent Transactions</h2>
+                <div id="transactions-list" class="space-y-4">
+                    <!-- Transactions will be populated here -->
+                </div>
+            </div>
+
+            <!-- Financial Goals Section -->
+            <div class="col-span-1 md:col-span-2 bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">Financial Goals</h2>
+                <div id="goals-list" class="space-y-6">
+                    <!-- Goals will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Global Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        let userId = null;
+
+        // UI elements
+        const expenseForm = document.getElementById('expense-form');
+        const goalForm = document.getElementById('goal-form');
+        const transactionsList = document.getElementById('transactions-list');
+        const goalsList = document.getElementById('goals-list');
+        const totalBalanceEl = document.getElementById('total-balance');
+        const totalSpendingEl = document.getElementById('total-spending');
+        const predictedSpendingEl = document.getElementById('predicted-spending');
+        const userInfoEl = document.getElementById('user-info');
+        const alertModal = document.getElementById('alert-modal');
+        const alertTitle = document.getElementById('alert-title');
+        const alertMessage = document.getElementById('alert-message');
+        const closeAlertBtn = document.getElementById('close-alert');
+
+        // Alert thresholds for categories (can be customized)
+        const budgetThresholds = {
+            'Food & Drinks': 150,
+            'Education': 100,
+            'Transportation': 80,
+            'Entertainment': 50,
+            'Shopping': 200,
+            'Other': 50
+        };
+
+        // Function to show a custom alert modal
+        const showAlert = (title, message) => {
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+            alertModal.classList.remove('hidden');
+            alertModal.classList.add('flex');
+        };
+
+        // Close the alert modal
+        closeAlertBtn.addEventListener('click', () => {
+            alertModal.classList.add('hidden');
+            alertModal.classList.remove('flex');
+        });
+
+        // Simulates NLP-based expense categorization
+        const categorizeExpense = (description) => {
+            const lowerDesc = description.toLowerCase();
+            if (lowerDesc.includes('coffee') || lowerDesc.includes('cafe') || lowerDesc.includes('restaurant') || lowerDesc.includes('food')) {
+                return 'Food & Drinks';
+            }
+            if (lowerDesc.includes('book') || lowerDesc.includes('tuition') || lowerDesc.includes('school')) {
+                return 'Education';
+            }
+            if (lowerDesc.includes('bus') || lowerDesc.includes('gas') || lowerDesc.includes('uber')) {
+                return 'Transportation';
+            }
+            if (lowerDesc.includes('movie') || lowerDesc.includes('concert') || lowerDesc.includes('game')) {
+                return 'Entertainment';
+            }
+            if (lowerDesc.includes('clothes') || lowerDesc.includes('shop') || lowerDesc.includes('amazon')) {
+                return 'Shopping';
+            }
+            return 'Other';
+        };
+
+        // Simple predictive spending analysis
+        const predictSpending = (expenses) => {
+            if (expenses.length === 0) return 0;
+            const now = new Date();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            const monthlySpending = expenses.filter(exp => {
+                const date = new Date(exp.timestamp?.toDate());
+                return date >= startOfMonth && exp.type === 'expense';
+            }).reduce((sum, exp) => sum + exp.amount, 0);
+
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const currentDay = now.getDate();
+            
+            if (currentDay === 0) return 0; // Avoid division by zero
+            
+            const dailyAverage = monthlySpending / currentDay;
+            return dailyAverage * daysInMonth;
+        };
+
+        // Renders the dashboard summary
+        const renderDashboard = (expenses) => {
+            let totalIncome = 0;
+            let totalExpenses = 0;
+
+            const now = new Date();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+            expenses.forEach(exp => {
+                const transactionDate = new Date(exp.timestamp?.toDate());
+                // Only count transactions from the current month for spending and balance
+                if (transactionDate >= startOfMonth) {
+                    if (exp.type === 'income') {
+                        totalIncome += exp.amount;
+                    } else if (exp.type === 'expense') {
+                        totalExpenses += exp.amount;
+                    }
+                }
+            });
+
+            const balance = totalIncome - totalExpenses;
+            totalBalanceEl.textContent = `$${balance.toFixed(2)}`;
+            totalSpendingEl.textContent = `$${totalExpenses.toFixed(2)}`;
+            predictedSpendingEl.textContent = `$${predictSpending(expenses).toFixed(2)}`;
+        };
+
+        // Renders the list of transactions
+        const renderTransactions = (expenses) => {
+            transactionsList.innerHTML = '';
+            // Sort by most recent
+            const sortedExpenses = expenses.sort((a, b) => b.timestamp.toDate() - a.timestamp.toDate());
+            
+            sortedExpenses.slice(0, 10).forEach(exp => {
+                const transactionItem = document.createElement('div');
+                const sign = exp.type === 'expense' ? '-' : '+';
+                const color = exp.type === 'expense' ? 'text-red-600' : 'text-green-600';
+                const iconPath = exp.type === 'expense' ? '<path d="M16 17a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2zM12 9v6M9 12h6"></path>' : '<path d="M12 2v20M17 12H7"></path>';
+
+                transactionItem.className = `p-4 rounded-lg bg-gray-50 flex items-center justify-between shadow-sm`;
+                transactionItem.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 rounded-full ${exp.type === 'expense' ? 'bg-red-100' : 'bg-green-100'}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon ${color}">${iconPath}</svg>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-900">${exp.description}</p>
+                            <p class="text-sm text-gray-500">${exp.category}</p>
+                        </div>
+                    </div>
+                    <span class="font-bold text-lg ${color}">${sign}$${exp.amount.toFixed(2)}</span>
+                `;
+                transactionsList.appendChild(transactionItem);
+            });
+        };
+
+        // Renders the list of financial goals
+        const renderGoals = (goals) => {
+            goalsList.innerHTML = '';
+            goals.forEach(goal => {
+                const progress = Math.min(100, (goal.currentAmount / goal.targetAmount) * 100);
+                const goalItem = document.createElement('div');
+                goalItem.className = `bg-gray-50 p-6 rounded-lg shadow-sm`;
+                goalItem.innerHTML = `
+                    <h3 class="text-lg font-semibold text-gray-900">${goal.name}</h3>
+                    <div class="flex items-center justify-between mt-2">
+                        <p class="text-sm font-medium text-gray-500">Progress</p>
+                        <p class="text-sm font-bold text-purple-600">${progress.toFixed(0)}%</p>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                        <div class="bg-purple-600 h-2.5 rounded-full" style="width: ${progress}%;"></div>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2 font-medium">
+                        <p class="text-gray-500">$${goal.currentAmount.toFixed(2)}</p>
+                        <p class="text-gray-700">$${goal.targetAmount.toFixed(2)}</p>
+                    </div>
+                `;
+                goalsList.appendChild(goalItem);
+            });
+        };
+
+        // Listen for user authentication changes
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                userInfoEl.textContent = `Signed in as User ID: ${userId}`;
+                
+                // Set up real-time listeners for Firestore data
+                const expensesCollectionPath = `artifacts/${appId}/users/${userId}/financialData/expenses`;
+                const goalsCollectionPath = `artifacts/${appId}/users/${userId}/financialData/goals`;
+
+                // Listen for changes in expenses
+                onSnapshot(collection(db, expensesCollectionPath), (snapshot) => {
+                    const expenses = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderDashboard(expenses);
+                    renderTransactions(expenses);
+                    
+                    // Check for budget thresholds
+                    const spendingByCategory = expenses.reduce((acc, exp) => {
+                        if (exp.type === 'expense') {
+                            acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+                        }
+                        return acc;
+                    }, {});
+
+                    for (const category in spendingByCategory) {
+                        if (spendingByCategory[category] > budgetThresholds[category]) {
+                            showAlert('Budget Alert!', `You have spent over your recommended budget of $${budgetThresholds[category]} for "${category}" this month.`);
+                        }
+                    }
+                });
+
+                // Listen for changes in goals
+                onSnapshot(collection(db, goalsCollectionPath), (snapshot) => {
+                    const goals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                    renderGoals(goals);
+                });
+                
+            } else {
+                // If not signed in, sign in anonymously or with custom token
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Firebase Auth Error:", error);
+                }
+            }
+        });
+
+        // Handle expense form submission
+        expenseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const description = document.getElementById('expense-description').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const type = document.getElementById('expense-type').value;
+
+            if (userId) {
+                try {
+                    const category = categorizeExpense(description);
+                    const transactionData = {
+                        description: description,
+                        amount: amount,
+                        type: type,
+                        category: category,
+                        timestamp: serverTimestamp(),
+                        userId: userId
+                    };
+                    await addDoc(collection(db, `artifacts/${appId}/users/${userId}/financialData/expenses`), transactionData);
+                    
+                    // Update goal progress if the transaction is an income
+                    if (type === 'income') {
+                        const goalsQuery = query(collection(db, `artifacts/${appId}/users/${userId}/financialData/goals`));
+                        const goalsSnapshot = await getDocs(goalsQuery);
+                        
+                        goalsSnapshot.forEach(async (goalDoc) => {
+                            const goal = goalDoc.data();
+                            const newCurrentAmount = goal.currentAmount + amount;
+                            await updateDoc(doc(db, `artifacts/${appId}/users/${userId}/financialData/goals`, goalDoc.id), {
+                                currentAmount: newCurrentAmount
+                            });
+                        });
+                    }
+
+                    expenseForm.reset();
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                }
+            } else {
+                showAlert('Error', 'User not authenticated. Please wait for authentication.');
+            }
+        });
+
+        // Handle goal form submission
+        goalForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const goalName = document.getElementById('goal-name').value;
+            const goalAmount = parseFloat(document.getElementById('goal-amount').value);
+
+            if (userId) {
+                try {
+                    const goalData = {
+                        name: goalName,
+                        targetAmount: goalAmount,
+                        currentAmount: 0,
+                        timestamp: serverTimestamp(),
+                        userId: userId
+                    };
+                    await addDoc(collection(db, `artifacts/${appId}/users/${userId}/financialData/goals`), goalData);
+                    goalForm.reset();
+                } catch (error) {
+                    console.error("Error adding document: ", error);
+                }
+            } else {
+                showAlert('Error', 'User not authenticated. Please wait for authentication.');
+            }
+        });
+
+    </script>
+</body>
+</html>
